@@ -26,11 +26,11 @@ public static class PlantValidator
             return false;
         }
 
-        if (plant.WateringDate is { } wateringDate && wateringDate.Date > DateTime.Today)
-        {
-            errors.Add(nameof(plant.WateringDate), "Дата поливу не може бути в майбутньому.");
-            return false;
-        }
+       // if (plant.WateringDate is { } wateringDate && wateringDate.Date > DateTime.Today)
+       // {
+       //     errors.Add(nameof(plant.WateringDate), "Дата поливу не може бути в майбутньому.");
+       //     return false;
+       // }
 
         return true;
     }
