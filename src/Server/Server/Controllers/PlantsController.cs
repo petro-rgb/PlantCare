@@ -66,4 +66,15 @@ public class PlantsController(PlantStore plantStore) : ControllerBase
 
         return Ok(updatedPlant);
     }
+
+    [HttpDelete("{id:guid}")]
+    public async Task<IActionResult> Delete(Guid id, CancellationToken cancellationToken)
+    {
+        if (!await plantStore.DeleteAsync(id, cancellationToken))
+        {
+            return NotFound();
+        }
+
+        return NoContent();
+    }
 }

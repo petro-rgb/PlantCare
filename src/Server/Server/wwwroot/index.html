@@ -49,6 +49,8 @@
         }
 
         button:hover { background: #1d5935; }
+        .delete-button { background: #a32626; }
+        .delete-button:hover { background: #801d1d; }
         #plant-list { display: grid; gap: .75rem; padding: 0; list-style: none; }
         .plant-card h3 { margin: 0; }
         .plant-card p { margin: 0; white-space: pre-wrap; }
@@ -204,6 +206,13 @@
                 editForm.append(saveButton);
                 card.append(editForm);
 
+                const deleteButton = document.createElement("button");
+                deleteButton.type = "button";
+                deleteButton.className = "delete-button";
+                deleteButton.dataset.deletePlantId = plant.id;
+                deleteButton.textContent = "Видалити";
+                card.append(deleteButton);
+
                 item.append(card);
                 plantList.append(item);
             }
@@ -250,6 +259,49 @@
                 showMessage("Рослину збережено.");
             } catch (error) {
                 showMessage(`Рослину збережено, але список не вдалося оновити: ${error.message}`, true);
+            }
+        });
+
+        plantList.addEventListener("click", async event => {
+            if (!(event.target instanceof Element)) {
+                return;
+            }
+
+            const deleteButton = event.target.closest("button[data-delete-plant-id]");
+            if (!deleteButton) {
+                return;
+            }
+
+            const plantName = deleteButton.closest(".plant-card").querySelector("h3").textContent;
+            if (!window.confirm(`Видалити рослину «${plantName}»?`)) {
+                return;
+            }
+
+            deleteButton.disabled = true;
+            try {
+                const response = await fetch(`/api/plants/${encodeURIComponent(deleteButton.dataset.deletePlantId)}`, {
+                    method: "DELETE"
+                });
+
+                if (!response.ok) {
+                    showMessage(await responseError(response), true);
+                    deleteButton.disabled = false;
+                    return;
+                }
+
+                try {
+                    await loadPlants();
+                    showMessage("Рослину видалено.");
+                } catch (error) {
+                    deleteButton.closest("li").remove();
+                    if (plantList.children.length === 0) {
+                        renderPlants([]);
+                    }
+                    showMessage(`Рослину видалено, але список не вдалося оновити: ${error.message}`, true);
+                }
+            } catch (error) {
+                showMessage(error.message, true);
+                deleteButton.disabled = false;
             }
         });
 

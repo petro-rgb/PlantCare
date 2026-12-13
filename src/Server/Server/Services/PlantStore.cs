@@ -71,6 +71,26 @@ public class PlantStore
         }
     }
 
+    public async Task<bool> DeleteAsync(Guid id, CancellationToken cancellationToken = default)
+    {
+        await _fileLock.WaitAsync(cancellationToken);
+        try
+        {
+            var plants = await ReadAllAsync(cancellationToken);
+            if (plants.RemoveAll(plant => plant.Id == id) == 0)
+            {
+                return false;
+            }
+
+            await WriteAllAsync(plants, cancellationToken);
+            return true;
+        }
+        finally
+        {
+            _fileLock.Release();
+        }
+    }
+
     private async Task WriteAllAsync(List<Plant> plants, CancellationToken cancellationToken)
     {
         var directory = Path.GetDirectoryName(_filePath)
