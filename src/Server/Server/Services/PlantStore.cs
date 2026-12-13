@@ -108,6 +108,11 @@ public class PlantStore
             return [];
         }
 
+        if (new FileInfo(_filePath).Length == 0)
+        {
+            return [];
+        }
+
         await using var stream = File.OpenRead(_filePath);
         return await JsonSerializer.DeserializeAsync<List<Plant>>(stream, JsonOptions, cancellationToken)
             ?? throw new InvalidDataException("The plant data file does not contain a valid plant list.");

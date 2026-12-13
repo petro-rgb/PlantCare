@@ -26,5 +26,19 @@
     "species": "\u043A\u0443\u0449",
     "wateringDate": "2026-12-13T00:00:00",
     "notes": ""
+  },
+  {
+    "id": "4ac008aa-1e6c-4abd-a99b-819105c4f452",
+    "name": "\u0431\u0456\u043B\u0438\u0439",
+    "species": "\u0433\u0440\u0438\u0431",
+    "wateringDate": "2026-12-13T00:00:00",
+    "notes": ""
+  },
+  {
+    "id": "1ad6ab7b-03fa-47ca-9e4e-bd5a84419eb3",
+    "name": "\u0431\u0456\u043B\u0438\u0439",
+    "species": "\u0433\u0440\u0438\u0431",
+    "wateringDate": "2026-12-13T00:00:00",
+    "notes": ""
   }
 ]

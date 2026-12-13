@@ -12,19 +12,20 @@ public class PlantsController(PlantStore plantStore) : ControllerBase
     public async Task<ActionResult<IReadOnlyList<Plant>>> GetAll(CancellationToken cancellationToken)
     {
         var plants = await plantStore.GetAllAsync(cancellationToken);
-        var sortedPlants = plants
-            .OrderBy(plant => plant.WateringDate ?? DateTime.MaxValue)
-            .ToArray();
 
-        return Ok(sortedPlants);
+        return Ok(PlantValidator.SortByWateringDate(plants));
     }
 
     [HttpPost]
     public async Task<ActionResult<Plant>> Create(Plant plant, CancellationToken cancellationToken)
     {
-        if (plant.WateringDate is { } wateringDate && wateringDate.Date > DateTime.Today)
+        if (!PlantValidator.IsValid(plant, out var errors))
         {
-            ModelState.AddModelError(nameof(plant.WateringDate), "Дата поливу не може бути в майбутньому.");
+            foreach (var error in errors)
+            {
+                ModelState.AddModelError(error.Key, error.Value);
+            }
+
             return ValidationProblem(ModelState);
         }
 
@@ -32,9 +33,9 @@ public class PlantsController(PlantStore plantStore) : ControllerBase
         {
             Id = Guid.NewGuid(),
             Name = plant.Name.Trim(),
-            Species = plant.Species,
+            Species = plant.Species?.Trim() ?? plant.Species,
             WateringDate = plant.WateringDate,
-            Notes = plant.Notes
+            Notes = plant.Notes?.Trim() ?? plant.Notes
         };
 
         await plantStore.AddAsync(newPlant, cancellationToken);
@@ -44,9 +45,13 @@ public class PlantsController(PlantStore plantStore) : ControllerBase
     [HttpPut("{id:guid}")]
     public async Task<ActionResult<Plant>> Update(Guid id, Plant plant, CancellationToken cancellationToken)
     {
-        if (plant.WateringDate is { } wateringDate && wateringDate.Date > DateTime.Today)
+        if (!PlantValidator.IsValid(plant, out var errors))
         {
-            ModelState.AddModelError(nameof(plant.WateringDate), "Дата поливу не може бути в майбутньому.");
+            foreach (var error in errors)
+            {
+                ModelState.AddModelError(error.Key, error.Value);
+            }
+
             return ValidationProblem(ModelState);
         }
 
@@ -54,9 +59,9 @@ public class PlantsController(PlantStore plantStore) : ControllerBase
         {
             Id = id,
             Name = plant.Name.Trim(),
-            Species = plant.Species,
+            Species = plant.Species?.Trim() ?? plant.Species,
             WateringDate = plant.WateringDate,
-            Notes = plant.Notes
+            Notes = plant.Notes?.Trim() ?? plant.Notes
         };
 
         if (!await plantStore.UpdateAsync(updatedPlant, cancellationToken))
