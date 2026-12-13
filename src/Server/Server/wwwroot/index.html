@@ -52,6 +52,8 @@
         #plant-list { display: grid; gap: .75rem; padding: 0; list-style: none; }
         .plant-card h3 { margin: 0; }
         .plant-card p { margin: 0; white-space: pre-wrap; }
+        .edit-form { margin-top: .75rem; }
+        .edit-form[hidden] { display: none; }
         #message { min-height: 1.5em; }
         .error { color: #a32626; }
         .success { color: #1d673a; }
@@ -108,6 +110,36 @@
             message.className = isError ? "error" : "success";
         }
 
+        function appendEditField(editForm, labelText, name, value, type = "text") {
+            const label = document.createElement("label");
+            label.textContent = labelText;
+
+            const field = type === "textarea"
+                ? document.createElement("textarea")
+                : document.createElement("input");
+            field.name = name;
+            field.value = value || "";
+
+            if (type !== "textarea") {
+                field.type = type;
+            }
+            if (name === "name") {
+                field.required = true;
+                field.maxLength = 200;
+            } else if (name === "species") {
+                field.maxLength = 200;
+            }
+            if (type === "date") {
+                field.max = localDateString(new Date());
+            }
+            if (type === "textarea") {
+                field.rows = 3;
+            }
+
+            label.append(field);
+            editForm.append(label);
+        }
+
         async function responseError(response) {
             const body = await response.json().catch(() => null);
             const errors = body?.errors ? Object.values(body.errors).flat() : [];
@@ -148,6 +180,29 @@
                     notes.textContent = `Нотатки: ${plant.notes}`;
                     card.append(notes);
                 }
+
+                const editButton = document.createElement("button");
+                editButton.type = "button";
+                editButton.textContent = "Редагувати";
+                editButton.addEventListener("click", () => {
+                    editForm.hidden = !editForm.hidden;
+                });
+                card.append(editButton);
+
+                const editForm = document.createElement("form");
+                editForm.className = "edit-form";
+                editForm.dataset.plantId = plant.id;
+                editForm.hidden = true;
+                appendEditField(editForm, "Назва *", "name", plant.name);
+                appendEditField(editForm, "Вид", "species", plant.species);
+                appendEditField(editForm, "Дата поливу", "wateringDate", plant.wateringDate?.slice(0, 10), "date");
+                appendEditField(editForm, "Нотатки", "notes", plant.notes, "textarea");
+
+                const saveButton = document.createElement("button");
+                saveButton.type = "submit";
+                saveButton.textContent = "Зберегти зміни";
+                editForm.append(saveButton);
+                card.append(editForm);
 
                 item.append(card);
                 plantList.append(item);
@@ -195,6 +250,39 @@
                 showMessage("Рослину збережено.");
             } catch (error) {
                 showMessage(`Рослину збережено, але список не вдалося оновити: ${error.message}`, true);
+            }
+        });
+
+        plantList.addEventListener("submit", async event => {
+            const editForm = event.target;
+            if (!(editForm instanceof HTMLFormElement) || !editForm.dataset.plantId) {
+                return;
+            }
+
+            event.preventDefault();
+            showMessage("");
+
+            try {
+                const response = await fetch(`/api/plants/${encodeURIComponent(editForm.dataset.plantId)}`, {
+                    method: "PUT",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        name: editForm.elements.name.value,
+                        species: editForm.elements.species.value,
+                        wateringDate: editForm.elements.wateringDate.value || null,
+                        notes: editForm.elements.notes.value
+                    })
+                });
+
+                if (!response.ok) {
+                    showMessage(await responseError(response), true);
+                    return;
+                }
+
+                await loadPlants();
+                showMessage("Зміни збережено.");
+            } catch (error) {
+                showMessage(error.message, true);
             }
         });
     </script>

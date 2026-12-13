@@ -81,4 +81,4 @@ C:\Users\User\PlantCare\src\Server\Server\obj\Debug\net10.0\refint\Server.dll
 C:\Users\User\PlantCare\src\Server\Server\obj\Debug\net10.0\Server.pdb
 C:\Users\User\PlantCare\src\Server\Server\obj\Debug\net10.0\Server.genruntimeconfig.cache
 C:\Users\User\PlantCare\src\Server\Server\obj\Debug\net10.0\ref\Server.dll
-C:\Users\User\PlantCare\src\Server\Server\obj\Debug\net10.0\compressed\tquv91fran-{0}-u6iev6qvts-u6iev6qvts.gz
+C:\Users\User\PlantCare\src\Server\Server\obj\Debug\net10.0\compressed\tquv91fran-{0}-kr8whw0n7a-kr8whw0n7a.gz

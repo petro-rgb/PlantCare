@@ -38,13 +38,7 @@ public class PlantStore
         {
             var plants = await ReadAllAsync(cancellationToken);
             plants.Add(plant);
-
-            var directory = Path.GetDirectoryName(_filePath)
-                ?? throw new InvalidOperationException("The plant data directory could not be determined.");
-            Directory.CreateDirectory(directory);
-
-            var json = JsonSerializer.Serialize(plants, JsonOptions);
-            await File.WriteAllTextAsync(_filePath, json, cancellationToken);
+            await WriteAllAsync(plants, cancellationToken);
 
             return plant;
         }
@@ -52,6 +46,39 @@ public class PlantStore
         {
             _fileLock.Release();
         }
+    }
+
+    public async Task<bool> UpdateAsync(Plant plant, CancellationToken cancellationToken = default)
+    {
+        await _fileLock.WaitAsync(cancellationToken);
+        try
+        {
+            var plants = await ReadAllAsync(cancellationToken);
+            var index = plants.FindIndex(existingPlant => existingPlant.Id == plant.Id);
+            if (index < 0)
+            {
+                return false;
+            }
+
+            plants[index] = plant;
+            await WriteAllAsync(plants, cancellationToken);
+
+            return true;
+        }
+        finally
+        {
+            _fileLock.Release();
+        }
+    }
+
+    private async Task WriteAllAsync(List<Plant> plants, CancellationToken cancellationToken)
+    {
+        var directory = Path.GetDirectoryName(_filePath)
+            ?? throw new InvalidOperationException("The plant data directory could not be determined.");
+        Directory.CreateDirectory(directory);
+
+        var json = JsonSerializer.Serialize(plants, JsonOptions);
+        await File.WriteAllTextAsync(_filePath, json, cancellationToken);
     }
 
     private async Task<List<Plant>> ReadAllAsync(CancellationToken cancellationToken)

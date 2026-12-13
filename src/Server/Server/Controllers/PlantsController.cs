@@ -40,4 +40,30 @@ public class PlantsController(PlantStore plantStore) : ControllerBase
         await plantStore.AddAsync(newPlant, cancellationToken);
         return CreatedAtAction(nameof(GetAll), value: newPlant);
     }
+
+    [HttpPut("{id:guid}")]
+    public async Task<ActionResult<Plant>> Update(Guid id, Plant plant, CancellationToken cancellationToken)
+    {
+        if (plant.WateringDate is { } wateringDate && wateringDate.Date > DateTime.Today)
+        {
+            ModelState.AddModelError(nameof(plant.WateringDate), "Дата поливу не може бути в майбутньому.");
+            return ValidationProblem(ModelState);
+        }
+
+        var updatedPlant = new Plant
+        {
+            Id = id,
+            Name = plant.Name.Trim(),
+            Species = plant.Species,
+            WateringDate = plant.WateringDate,
+            Notes = plant.Notes
+        };
+
+        if (!await plantStore.UpdateAsync(updatedPlant, cancellationToken))
+        {
+            return NotFound();
+        }
+
+        return Ok(updatedPlant);
+    }
 }
