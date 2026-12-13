@@ -22,6 +22,12 @@ public class PlantsController(PlantStore plantStore) : ControllerBase
     [HttpPost]
     public async Task<ActionResult<Plant>> Create(Plant plant, CancellationToken cancellationToken)
     {
+        if (string.IsNullOrWhiteSpace(plant.Name))
+        {
+            ModelState.AddModelError(nameof(plant.Name), "Назва рослини обов’язкова.");
+            return ValidationProblem(ModelState);
+        }
+
         if (plant.WateringDate is { } wateringDate && wateringDate.Date > DateTime.Today)
         {
             ModelState.AddModelError(nameof(plant.WateringDate), "Дата поливу не може бути в майбутньому.");
@@ -44,6 +50,12 @@ public class PlantsController(PlantStore plantStore) : ControllerBase
     [HttpPut("{id:guid}")]
     public async Task<ActionResult<Plant>> Update(Guid id, Plant plant, CancellationToken cancellationToken)
     {
+        if (string.IsNullOrWhiteSpace(plant.Name))
+        {
+            ModelState.AddModelError(nameof(plant.Name), "Назва рослини обов’язкова.");
+            return ValidationProblem(ModelState);
+        }
+
         if (plant.WateringDate is { } wateringDate && wateringDate.Date > DateTime.Today)
         {
             ModelState.AddModelError(nameof(plant.WateringDate), "Дата поливу не може бути в майбутньому.");
