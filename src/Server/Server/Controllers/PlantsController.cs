@@ -12,7 +12,11 @@ public class PlantsController(PlantStore plantStore) : ControllerBase
     public async Task<ActionResult<IReadOnlyList<Plant>>> GetAll(CancellationToken cancellationToken)
     {
         var plants = await plantStore.GetAllAsync(cancellationToken);
-        return Ok(plants);
+        var sortedPlants = plants
+            .OrderBy(plant => plant.WateringDate ?? DateTime.MaxValue)
+            .ToArray();
+
+        return Ok(sortedPlants);
     }
 
     [HttpPost]
