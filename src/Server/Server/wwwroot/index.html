@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="uk">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Мої рослини</title>
+    <style>
+        :root {
+            color-scheme: light;
+            font-family: system-ui, sans-serif;
+            background: #f3f7f1;
+            color: #203326;
+        }
+
+        body {
+            max-width: 760px;
+            margin: 0 auto;
+            padding: 2rem 1rem;
+        }
+
+        h1, h2 { color: #245c39; }
+
+        form, .plant-card {
+            display: grid;
+            gap: 1rem;
+            padding: 1.25rem;
+            border: 1px solid #d5e2d3;
+            border-radius: 12px;
+            background: #fff;
+        }
+
+        label { display: grid; gap: .35rem; }
+
+        input, textarea, button {
+            box-sizing: border-box;
+            width: 100%;
+            padding: .7rem;
+            border: 1px solid #aebfae;
+            border-radius: 7px;
+            font: inherit;
+        }
+
+        button {
+            border: 0;
+            background: #287044;
+            color: white;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        button:hover { background: #1d5935; }
+        #plant-list { display: grid; gap: .75rem; padding: 0; list-style: none; }
+        .plant-card h3 { margin: 0; }
+        .plant-card p { margin: 0; white-space: pre-wrap; }
+        #message { min-height: 1.5em; }
+        .error { color: #a32626; }
+        .success { color: #1d673a; }
+    </style>
+</head>
+<body>
+    <main>
+        <h1>Мої рослини</h1>
+        <section aria-labelledby="add-heading">
+            <h2 id="add-heading">Додати рослину</h2>
+            <form id="plant-form">
+                <label>
+                    Назва *
+                    <input name="name" required maxlength="200" autocomplete="off">
+                </label>
+                <label>
+                    Вид
+                    <input name="species" maxlength="200" autocomplete="off">
+                </label>
+                <label>
+                    Дата поливу
+                    <input name="wateringDate" type="date">
+                </label>
+                <label>
+                    Нотатки
+                    <textarea name="notes" rows="3"></textarea>
+                </label>
+                <button type="submit">Зберегти рослину</button>
+            </form>
+            <p id="message" role="status" aria-live="polite"></p>
+        </section>
+
+        <section aria-labelledby="list-heading">
+            <h2 id="list-heading">Список рослин</h2>
+            <ul id="plant-list"></ul>
+        </section>
+    </main>
+
+    <script>
+        const form = document.getElementById("plant-form");
+        const message = document.getElementById("message");
+        const plantList = document.getElementById("plant-list");
+        const wateringDateInput = form.elements.wateringDate;
+
+        function localDateString(date) {
+            const year = date.getFullYear();
+            const month = String(date.getMonth() + 1).padStart(2, "0");
+            const day = String(date.getDate()).padStart(2, "0");
+            return `${year}-${month}-${day}`;
+        }
+
+        function showMessage(text, isError = false) {
+            message.textContent = text;
+            message.className = isError ? "error" : "success";
+        }
+
+        async function responseError(response) {
+            const body = await response.json().catch(() => null);
+            const errors = body?.errors ? Object.values(body.errors).flat() : [];
+            return errors.join(" ") || body?.title || "Не вдалося виконати запит.";
+        }
+
+        function renderPlants(plants) {
+            plantList.replaceChildren();
+
+            if (plants.length === 0) {
+                const emptyItem = document.createElement("li");
+                emptyItem.textContent = "Поки що рослин немає.";
+                plantList.append(emptyItem);
+                return;
+            }
+
+            for (const plant of plants) {
+                const item = document.createElement("li");
+                const card = document.createElement("article");
+                card.className = "plant-card";
+
+                const name = document.createElement("h3");
+                name.textContent = plant.name;
+                card.append(name);
+
+                if (plant.species) {
+                    const species = document.createElement("p");
+                    species.textContent = `Вид: ${plant.species}`;
+                    card.append(species);
+                }
+
+                const wateringDate = document.createElement("p");
+                wateringDate.textContent = `Дата поливу: ${plant.wateringDate ? plant.wateringDate.slice(0, 10) : "Не вказано"}`;
+                card.append(wateringDate);
+
+                if (plant.notes) {
+                    const notes = document.createElement("p");
+                    notes.textContent = `Нотатки: ${plant.notes}`;
+                    card.append(notes);
+                }
+
+                item.append(card);
+                plantList.append(item);
+            }
+        }
+
+        async function loadPlants() {
+            const response = await fetch("/api/plants");
+            if (!response.ok) {
+                throw new Error(await responseError(response));
+            }
+
+            renderPlants(await response.json());
+        }
+
+        wateringDateInput.max = localDateString(new Date());
+        wateringDateInput.value = wateringDateInput.max;
+
+        loadPlants().catch(error => showMessage(error.message, true));
+
+        form.addEventListener("submit", async event => {
+            event.preventDefault();
+            showMessage("");
+
+            const response = await fetch("/api/plants", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    name: form.elements.name.value,
+                    species: form.elements.species.value,
+                    wateringDate: wateringDateInput.value || null,
+                    notes: form.elements.notes.value
+                })
+            });
+
+            if (!response.ok) {
+                showMessage(await responseError(response), true);
+                return;
+            }
+
+            form.reset();
+            wateringDateInput.value = localDateString(new Date());
+            try {
+                await loadPlants();
+                showMessage("Рослину збережено.");
+            } catch (error) {
+                showMessage(`Рослину збережено, але список не вдалося оновити: ${error.message}`, true);
+            }
+        });
+    </script>
+</body>
+</html>

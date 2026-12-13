@@ -1,0 +1,39 @@
+using Microsoft.AspNetCore.Mvc;
+using Server.Models;
+using Server.Services;
+
+namespace Server.Controllers;
+
+[ApiController]
+[Route("api/plants")]
+public class PlantsController(PlantStore plantStore) : ControllerBase
+{
+    [HttpGet]
+    public async Task<ActionResult<IReadOnlyList<Plant>>> GetAll(CancellationToken cancellationToken)
+    {
+        var plants = await plantStore.GetAllAsync(cancellationToken);
+        return Ok(plants);
+    }
+
+    [HttpPost]
+    public async Task<ActionResult<Plant>> Create(Plant plant, CancellationToken cancellationToken)
+    {
+        if (plant.WateringDate is { } wateringDate && wateringDate.Date > DateTime.Today)
+        {
+            ModelState.AddModelError(nameof(plant.WateringDate), "Дата поливу не може бути в майбутньому.");
+            return ValidationProblem(ModelState);
+        }
+
+        var newPlant = new Plant
+        {
+            Id = Guid.NewGuid(),
+            Name = plant.Name.Trim(),
+            Species = plant.Species,
+            WateringDate = plant.WateringDate,
+            Notes = plant.Notes
+        };
+
+        await plantStore.AddAsync(newPlant, cancellationToken);
+        return CreatedAtAction(nameof(GetAll), value: newPlant);
+    }
+}
