@@ -1,6 +1,6 @@
 | # | File and line | Problem | Category | Fix |
 |---|---------------|---------|----------|-----|
-| 1 | PlantsController.cs:25, 46 | Відсутня явна перевірка `string.IsNullOrWhiteSpace(plant.Name)` у контролері — якщо модель `Plant` не має `[Required]`, порожня назва або пробіли пройдуть, або викличуть `NullReferenceException` на `plant.Name.Trim()` (рядок 33). | Правильність | |
+| 1 | PlantsController.cs:25, 46 | Відсутня явна перевірка `string.IsNullOrWhiteSpace(plant.Name)` у контролері — якщо модель `Plant` не має `[Required]`, порожня назва або пробіли пройдуть, або викличуть `NullReferenceException` на `plant.Name.Trim()` (рядок 33). | Правильність | Додано явну перевірку string.IsNullOrWhiteSpace(plant.Name) у Create та Update |
 | 2 | PlantsController.cs:25, 46 | Однакова логіка перевірки дати поливу (`wateringDate.Date > DateTime.Today`) та очищення полів продубльована у методах `Create` та `Update`. | Зайвий код | |
 | 3 | PlantStorage.cs:96 | Якщо файл `plants.json` існує, але порожній (0 байтів) або пошкоджений, `DeserializeAsync` викидає виняток `JsonException` / `InvalidDataException`, і сервер падає з помилкою 500. | Обробка помилок | |
 | 4 | PlantStorage.cs:22, 34, 48, 68 | Конструкція блокування потоку `await _fileLock.WaitAsync(); try { ... } finally { _fileLock.Release(); }` скопійована 4 рази в кожному методі. | Зайвий код | |
