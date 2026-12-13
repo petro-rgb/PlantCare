@@ -12,37 +12,20 @@ public class PlantsController(PlantStore plantStore) : ControllerBase
     public async Task<ActionResult<IReadOnlyList<Plant>>> GetAll(CancellationToken cancellationToken)
     {
         var plants = await plantStore.GetAllAsync(cancellationToken);
-        var sortedPlants = plants
-            .OrderBy(plant => plant.WateringDate ?? DateTime.MaxValue)
-            .ToArray();
 
-        return Ok(sortedPlants);
+        return Ok(PlantValidator.SortByWateringDate(plants));
     }
 
     [HttpPost]
     public async Task<ActionResult<Plant>> Create(Plant plant, CancellationToken cancellationToken)
     {
-        if (string.IsNullOrWhiteSpace(plant.Name))
+        if (!PlantValidator.IsValid(plant, out var errors))
         {
-            ModelState.AddModelError(nameof(plant.Name), "Назва рослини обов’язкова.");
-            return ValidationProblem(ModelState);
-        }
+            foreach (var error in errors)
+            {
+                ModelState.AddModelError(error.Key, error.Value);
+            }
 
-        if (plant.Name.Length > 100)
-        {
-            ModelState.AddModelError(nameof(plant.Name), "Назва рослини не може перевищувати 100 символів.");
-            return ValidationProblem(ModelState);
-        }
-
-        if (plant.Notes?.Length > 500)
-        {
-            ModelState.AddModelError(nameof(plant.Notes), "Нотатки не можуть перевищувати 500 символів.");
-            return ValidationProblem(ModelState);
-        }
-
-        if (plant.WateringDate is { } wateringDate && wateringDate.Date > DateTime.Today)
-        {
-            ModelState.AddModelError(nameof(plant.WateringDate), "Дата поливу не може бути в майбутньому.");
             return ValidationProblem(ModelState);
         }
 
@@ -62,27 +45,13 @@ public class PlantsController(PlantStore plantStore) : ControllerBase
     [HttpPut("{id:guid}")]
     public async Task<ActionResult<Plant>> Update(Guid id, Plant plant, CancellationToken cancellationToken)
     {
-        if (string.IsNullOrWhiteSpace(plant.Name))
+        if (!PlantValidator.IsValid(plant, out var errors))
         {
-            ModelState.AddModelError(nameof(plant.Name), "Назва рослини обов’язкова.");
-            return ValidationProblem(ModelState);
-        }
+            foreach (var error in errors)
+            {
+                ModelState.AddModelError(error.Key, error.Value);
+            }
 
-        if (plant.Name.Length > 100)
-        {
-            ModelState.AddModelError(nameof(plant.Name), "Назва рослини не може перевищувати 100 символів.");
-            return ValidationProblem(ModelState);
-        }
-
-        if (plant.Notes?.Length > 500)
-        {
-            ModelState.AddModelError(nameof(plant.Notes), "Нотатки не можуть перевищувати 500 символів.");
-            return ValidationProblem(ModelState);
-        }
-
-        if (plant.WateringDate is { } wateringDate && wateringDate.Date > DateTime.Today)
-        {
-            ModelState.AddModelError(nameof(plant.WateringDate), "Дата поливу не може бути в майбутньому.");
             return ValidationProblem(ModelState);
         }
 
