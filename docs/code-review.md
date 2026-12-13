@@ -2,7 +2,7 @@
 |---|---------------|---------|----------|-----|
 | 1 | PlantsController.cs:25, 46 | Відсутня явна перевірка `string.IsNullOrWhiteSpace(plant.Name)` у контролері — якщо модель `Plant` не має `[Required]`, порожня назва або пробіли пройдуть, або викличуть `NullReferenceException` на `plant.Name.Trim()` (рядок 33). | Правильність | Додано явну перевірку string.IsNullOrWhiteSpace(plant.Name) у Create та Update |
 | 2 | PlantsController.cs:25, 46 | Однакова логіка перевірки дати поливу (`wateringDate.Date > DateTime.Today`) та очищення полів продубльована у методах `Create` та `Update`. | Зайвий код | |
-| 3 | PlantStorage.cs:96 | Якщо файл `plants.json` існує, але порожній (0 байтів) або пошкоджений, `DeserializeAsync` викидає виняток `JsonException` / `InvalidDataException`, і сервер падає з помилкою 500. | Обробка помилок | |
+| 3 | PlantStorage.cs:96 | Якщо файл `plants.json` існує, але порожній (0 байтів) або пошкоджений, `DeserializeAsync` викидає виняток `JsonException` / `InvalidDataException`, і сервер падає з помилкою 500. | Обробка помилок | Додано перевірку довжини файлу (Length == 0) у ReadAllAsync з поверненням порожнього списку|
 | 4 | PlantStorage.cs:22, 34, 48, 68 | Конструкція блокування потоку `await _fileLock.WaitAsync(); try { ... } finally { _fileLock.Release(); }` скопійована 4 рази в кожному методі. | Зайвий код | |
 | 5 | PlantsController.cs:34, 36 | (AI) Під час створення та редагування обрізаються зайві пробіли лише для `Name`, тоді як `Species` і `Notes` зберігаються з пробілами на початку/в кінці та не мають обмеження максимальної довжини. | Безпека | |
 | 6 | Program.cs:25 | Викликається `app.UseAuthorization();`, хоча в застосунку не налаштовано жодної системи авторизації чи політик доступу. | Зрозумілість | |

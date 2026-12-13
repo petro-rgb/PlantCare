@@ -28,6 +28,18 @@ public class PlantsController(PlantStore plantStore) : ControllerBase
             return ValidationProblem(ModelState);
         }
 
+        if (plant.Name.Length > 100)
+        {
+            ModelState.AddModelError(nameof(plant.Name), "Назва рослини не може перевищувати 100 символів.");
+            return ValidationProblem(ModelState);
+        }
+
+        if (plant.Notes?.Length > 500)
+        {
+            ModelState.AddModelError(nameof(plant.Notes), "Нотатки не можуть перевищувати 500 символів.");
+            return ValidationProblem(ModelState);
+        }
+
         if (plant.WateringDate is { } wateringDate && wateringDate.Date > DateTime.Today)
         {
             ModelState.AddModelError(nameof(plant.WateringDate), "Дата поливу не може бути в майбутньому.");
@@ -38,9 +50,9 @@ public class PlantsController(PlantStore plantStore) : ControllerBase
         {
             Id = Guid.NewGuid(),
             Name = plant.Name.Trim(),
-            Species = plant.Species,
+            Species = plant.Species?.Trim() ?? plant.Species,
             WateringDate = plant.WateringDate,
-            Notes = plant.Notes
+            Notes = plant.Notes?.Trim() ?? plant.Notes
         };
 
         await plantStore.AddAsync(newPlant, cancellationToken);
@@ -56,6 +68,18 @@ public class PlantsController(PlantStore plantStore) : ControllerBase
             return ValidationProblem(ModelState);
         }
 
+        if (plant.Name.Length > 100)
+        {
+            ModelState.AddModelError(nameof(plant.Name), "Назва рослини не може перевищувати 100 символів.");
+            return ValidationProblem(ModelState);
+        }
+
+        if (plant.Notes?.Length > 500)
+        {
+            ModelState.AddModelError(nameof(plant.Notes), "Нотатки не можуть перевищувати 500 символів.");
+            return ValidationProblem(ModelState);
+        }
+
         if (plant.WateringDate is { } wateringDate && wateringDate.Date > DateTime.Today)
         {
             ModelState.AddModelError(nameof(plant.WateringDate), "Дата поливу не може бути в майбутньому.");
@@ -66,9 +90,9 @@ public class PlantsController(PlantStore plantStore) : ControllerBase
         {
             Id = id,
             Name = plant.Name.Trim(),
-            Species = plant.Species,
+            Species = plant.Species?.Trim() ?? plant.Species,
             WateringDate = plant.WateringDate,
-            Notes = plant.Notes
+            Notes = plant.Notes?.Trim() ?? plant.Notes
         };
 
         if (!await plantStore.UpdateAsync(updatedPlant, cancellationToken))
